@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chuzy — Compañero de Escritorio 3D con Voz e IA</title>
+  <link rel="stylesheet" href="./styles.css?v=6" />
+</head>
+<body>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Inicio Chuzy">
+        <span class="brand-visor" aria-hidden="true">
+          <span class="brand-eye"></span>
+          <span class="brand-eye"></span>
+        </span>
+        <span class="brand-name">chuzy</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#personaliza">Personaliza</a>
+        <a href="#gestos">Gestos</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#arquitectura">Hardware</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="nav-random-btn" class="btn btn-ghost-dark" type="button">✨ Estilo al azar</button>
+        <a href="#personaliza" class="btn btn-accent">Explorar en 3D</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO 3D -->
+    <section class="hero-section dark-band">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy" data-reveal>
+          <div class="eyebrow-pill">
+            <span class="pulse-dot"></span>
+            Asistente de voz IA · Web OLED &amp; ESP32-S3 Ready
+          </div>
+          <h1 class="hero-title">
+            Tu escritorio,<br />
+            <span class="accent-text">con mejor compañía.</span>
+          </h1>
+          <p class="hero-subtitle">
+            Chuzy escucha tu voz, responde con naturalidad y cobra vida con ojos expresivos,
+            <strong>19 gestos en tiempo real</strong>, productividad diaria y vestimenta 3D
+            personalizable para tu PC, celular en base o robot físico.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#personaliza" class="btn btn-accent btn-lg">Personalizar a Chuzy 3D</a>
+            <a href="#gestos" class="btn btn-outline-light btn-lg">Ver 19 expresiones</a>
+          </div>
+
+          <div class="hero-quick-bar" aria-label="Pruebas rápidas en vivo">
+            <span class="quick-label">Prueba rápida en vivo:</span>
+            <button type="button" class="chip-btn active" data-quick-preset="classic">😎 Genial</button>
+            <button type="button" class="chip-btn" data-quick-preset="starry">🤩 Destello</button>
+            <button type="button" class="chip-btn" data-quick-preset="love">😍 Enamorado</button>
+            <button type="button" class="chip-btn" data-quick-preset="pomodoro">⏱ Pomodoro</button>
+          </div>
+        </div>
+
+        <div class="hero-stage-wrap" id="hero-stage-wrap">
+          <div class="stage-card" id="stage-card">
+            <canvas id="hero-3d-canvas" aria-label="Modelo 3D interactivo de Chuzy"></canvas>
+
+            <div class="stage-overlay-top">
+              <span id="stage-state-badge" class="stage-badge">
+                <span class="badge-dot"></span>
+                <span id="stage-badge-text">En vivo 3D · Carcasa Obsidiana · Feliz</span>
+              </span>
+              <div class="stage-top-btns">
+                <button id="reset-camera-btn" class="stage-icon-btn" type="button" title="Centrar vista 3D">
+                  ↺ Vista
+                </button>
+                <button id="dock-close-btn" class="stage-icon-btn dock-only-btn" type="button" title="Minimizar vista flotante">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div class="stage-overlay-bottom">
+              <span class="stage-hint">Arrastra para girar 360° · Mueve el cursor para que te siga</span>
+              <div class="stage-mini-actions">
+                <button id="hero-speak-btn" class="mini-action-btn" type="button">🔊 Hablar</button>
+                <button id="hero-blink-btn" class="mini-action-btn" type="button">✨ Saludar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button id="dock-reopen-btn" class="dock-reopen-btn hidden" type="button" title="Mostrar compañero 3D flotante">
+          🤖 Mostrar Chuzy 3D
+        </button>
+      </div>
+    </section>
+
+    <!-- ESTUDIO DE PERSONALIZACIÓN 3D (BANDA CREMA) -->
+    <section id="personaliza" class="studio-section cream-band">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker">ESTUDIO INTERACTIVO</span>
+          <h2 class="section-title-dark">Dale tu estilo en color, carcasa y vestimenta.</h2>
+          <p class="section-lead-dark">
+            Cada cambio que haces aquí se refleja al instante sobre el robot Chuzy 3D de arriba
+            y en su visor OLED flotante.
+          </p>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Preview espejo OLED + Botón aleatorio -->
+          <div class="studio-preview-card" data-reveal>
+            <div class="oled-mirror-frame">
+              <canvas id="studio-face-canvas" aria-label="Vista OLED directa de Chuzy"></canvas>
+            </div>
+            <div class="studio-preview-foot">
+              <div>
+                <div class="preview-caption-title" id="studio-summary-title">Cian Clásico · Gorra</div>
+                <div class="preview-caption-sub" id="studio-summary-sub">Carcasa Negro Obsidiana · Sin bigote</div>
+              </div>
+              <button id="studio-random-btn" class="btn btn-dark-pill" type="button">🎲 Aleatorio</button>
+            </div>
+          </div>
+
+          <!-- Controles agrupados -->
+          <div class="studio-controls-card" data-reveal>
+            <div class="control-block">
+              <div class="control-head">
+                <span class="control-title">1. Color de ojos y neón</span>
+                <span id="studio-color-hex" class="mono-tag">#00E5FF</span>
+              </div>
+              <div class="swatch-row" id="studio-color-swatches">
+                <button type="button" class="swatch-dot active" data-color="#00e5ff" style="--sw:#00e5ff" title="Cian Clásico"></button>
+                <button type="button" class="swatch-dot" data-color="#38ff8c" style="--sw:#38ff8c" title="Verde Neón"></button>
+                <button type="button" class="swatch-dot" data-color="#b066ff" style="--sw:#b066ff" title="Violeta Neón"></button>
+                <button type="button" class="swatch-dot" data-color="#ff4fa3" style="--sw:#ff4fa3" title="Rosa Neón"></button>
+                <button type="button" class="swatch-dot" data-color="#ffb020" style="--sw:#ffb020" title="Ámbar Dorado"></button>
+                <button type="button" class="swatch-dot" data-color="#ff5252" style="--sw:#ff5252" title="Rojo Rubí"></button>
+                <button type="button" class="swatch-dot" data-color="#4d8dff" style="--sw:#4d8dff" title="Azul Eléctrico"></button>
+                <button type="button" class="swatch-dot" data-color="#f2f7ff" style="--sw:#f2f7ff" title="Blanco OLED"></button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-head">
+                <span class="control-title">2. Carcasa 3D de escritorio</span>
+                <span id="studio-shell-name" class="mono-tag">Obsidiana</span>
+              </div>
+              <div class="pill-choice-row" id="studio-shell-options">
+                <button type="button" class="choice-pill active" data-shell="obsidian">🖤 Obsidiana</button>
+                <button type="button" class="choice-pill" data-shell="olive">🫒 Oliva Retro</button>
+                <button type="button" class="choice-pill" data-shell="violet">🟣 Violeta Mate</button>
+                <button type="button" class="choice-pill" data-shell="arctic">🤍 Titanio Claro</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-head">
+                <span class="control-title">3. Vestimenta 3D (Sombreros y Bigotes)</span>
+                <div class="mini-seg-tabs" role="tablist">
+                  <button type="button" class="seg-tab active" data-wardrobe-tab="hats">🎩 Sombreros</button>
+                  <button type="button" class="seg-tab" data-wardrobe-tab="mustaches">🥸 Bigotes</button>
+                </div>
+              </div>
+
+              <div id="studio-panel-hats" class="wardrobe-grid-studio">
+                <button type="button" class="wardrobe-tile active" data-hat="cap"><span>🧢</span>Gorra</button>
+                <button type="button" class="wardrobe-tile" data-hat="tophat"><span>🎩</span>Copa</button>
+                <button type="button" class="wardrobe-tile" data-hat="beanie"><span>🧶</span>Gorro</button>
+                <button type="button" class="wardrobe-tile" data-hat="crown"><span>👑</span>Corona</button>
+                <button type="button" class="wardrobe-tile" data-hat="wizard"><span>🧙</span>Mago</button>
+                <button type="button" class="wardrobe-tile" data-hat="cowboy"><span>🤠</span>Vaquero</button>
+                <button type="button" class="wardrobe-tile" data-hat="beret"><span>🎨</span>Boina</button>
+                <button type="button" class="wardrobe-tile" data-hat="party"><span>🥳</span>Fiesta</button>
+                <button type="button" class="wardrobe-tile tile-clear" data-hat="none"><span>🚫</span>Quitar</button>
+              </div>
+
+              <div id="studio-panel-mustaches" class="wardrobe-grid-studio hidden">
+                <button type="button" class="wardrobe-tile" data-mustache="handlebar"><span>🤵</span>Manillar</button>
+                <button type="button" class="wardrobe-tile" data-mustache="classic"><span>👨</span>Clásico</button>
+                <button type="button" class="wardrobe-tile" data-mustache="walrus"><span>🦭</span>Morsa</button>
+                <button type="button" class="wardrobe-tile" data-mustache="pencil"><span>🕴</span>Fino</button>
+                <button type="button" class="wardrobe-tile" data-mustache="imperial"><span>👑</span>Imperial</button>
+                <button type="button" class="wardrobe-tile" data-mustache="dali"><span>🎨</span>Dalí</button>
+                <button type="button" class="wardrobe-tile" data-mustache="viking"><span>⚔</span>Vikingo</button>
+                <button type="button" class="wardrobe-tile" data-mustache="cat"><span>🐱</span>Bigotes</button>
+                <button type="button" class="wardrobe-tile tile-clear active" data-mustache="none"><span>🚫</span>Ninguno</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOS OJOS. DIECINUEVE GESTOS (BANDA OSCURA) -->
+    <section id="gestos" class="gestures-section dark-band">
+      <div class="container">
+        <div class="section-head-split" data-reveal>
+          <div>
+            <span class="section-kicker accent">EXPRESIVIDAD NATURAL</span>
+            <h2 class="section-title-light">
+              Dos ojos. <span class="accent-text">Diecinueve gestos.</span>
+            </h2>
+            <p class="section-lead-light">
+              Cada respuesta de Chuzy elige la emoción coherente con lo que dice —sin reacciones aleatorias—
+              y la anima con chispas, gafas neón, inclinación de cabeza y sincronización de voz.
+            </p>
+          </div>
+
+          <div class="gesture-filters" role="group" aria-label="Filtrar expresiones">
+            <button type="button" class="filter-pill active" data-expr-cat="all">Todos</button>
+            <button type="button" class="filter-pill" data-expr-cat="joy">Alegres</button>
+            <button type="button" class="filter-pill" data-expr-cat="react">Reacciones</button>
+            <button type="button" class="filter-pill" data-expr-cat="mood">Estados</button>
+          </div>
+        </div>
+
+        <div id="gestures-gallery" class="gestures-gallery" data-reveal></div>
+      </div>
+    </section>
+
+    <!-- QUÉ PUEDES HACER CON CHUZY (BANDA CREMA) -->
+    <section id="funciones" class="features-section cream-band">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker">CEREBRO Y VOZ DE BAJO COSTO</span>
+          <h2 class="section-title-dark">¿Qué puedes hacer con Chuzy?</h2>
+          <p class="section-lead-dark">
+            Diseñado para acompañarte todo el día con respuestas rápidas en español, control real de costos
+            y funciones diarias integradas en una interfaz limpia.
+          </p>
+        </div>
+
+        <div class="features-bento">
+          <article class="bento-card tilt-card" data-reveal>
+            <div class="bento-tag">MANOS LIBRES</div>
+            <h3>Habla con "Hola Chuzy" y diálogo continuo</h3>
+            <p>
+              Detección de silencio adaptativa (VAD) que escucha cuando empiezas a hablar y envía tu voz al pausar.
+              Si Chuzy termina con una pregunta, reabre el micrófono automáticamente para escuchar tu respuesta.
+            </p>
+            <div class="bento-metric">
+              <span class="metric-chip">Wake-word local y web</span>
+              <span class="metric-chip">Botón Parar y reiniciar</span>
+            </div>
+          </article>
+
+          <article class="bento-card tilt-card" data-reveal>
+            <div class="bento-tag">PRODUCTIVIDAD "HOY"</div>
+            <h3>Tareas, hábitos y anillo Pomodoro visual</h3>
+            <p>
+              Pídele por voz agregar pendientes, marcar hábitos para sumar racha o iniciar 25 minutos de enfoque.
+              Un arco luminoso rodea su rostro OLED mientras avanza la cuenta regresiva.
+            </p>
+            <div class="bento-metric">
+              <span class="metric-chip">0 tokens por comandos locales</span>
+              <span class="metric-chip">Alertas en tiempo real</span>
+            </div>
+          </article>
+
+          <article class="bento-card tilt-card" data-reveal>
+            <div class="bento-tag">ARQUITECTURA RENTABLE</div>
+            <h3>Multi-LLM automático + Edge TTS gratuito</h3>
+            <p>
+              Enrutador local gratuito para hora, fecha y saludos; failover inteligente entre <strong>Groq</strong>,
+              <strong>DeepSeek</strong> y <strong>Gemini</strong> con límite diario configurable y síntesis Edge TTS sin costo por carácter.
+            </p>
+            <div class="bento-metric">
+              <span class="metric-chip">50 msg/día configurables</span>
+              <span class="metric-chip">Métricas GET /api/usage</span>
+            </div>
+          </article>
+
+          <article class="bento-card tilt-card" data-reveal>
+            <div class="bento-tag">CUENTAS INDIVIDUALES</div>
+            <h3>Tu voz, tu memoria y tu estilo en cada sesión</h3>
+            <p>
+              Inicio con Google OAuth o usuario propio (PBKDF2 + tokens HMAC <code>v1.</code>) que conserva tu historial,
+              notas personales, color favorito, sombrero y bigote en escritorio o móvil.
+            </p>
+            <div class="bento-metric">
+              <span class="metric-chip">SQLite local + Neon Postgres</span>
+              <span class="metric-chip">Menú único ordenado</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOFTWARE + HARDWARE (BANDA OSCURA) -->
+    <section id="arquitectura" class="arch-section dark-band">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker accent">DE LA PANTALLA AL HARDWARE</span>
+          <h2 class="section-title-light">Úsalo hoy en tu navegador. Llévalo mañana a un robot físico.</h2>
+          <p class="section-lead-light">
+            La misma API y cerebro de Chuzy funcionan en Windows 11, celular en soporte horizontal, Render en la nube
+            y dispositivos IoT mediante <code>POST /api/chat</code>.
+          </p>
+        </div>
+
+        <div class="arch-columns">
+          <div class="arch-card arch-soft" data-reveal>
+            <span class="arch-pill">HOY EN TU EQUIPO O NUBE</span>
+            <h3>Web App Responsive + Audio Dual</h3>
+            <ul class="arch-list">
+              <li>Modo local con micrófono y bocinas en Windows 11 (<code>audio_mode = "local"</code>)</li>
+              <li>Modo navegador en la nube para PC y teléfonos en base (<code>audio_mode = "browser"</code>)</li>
+              <li>Rostro Canvas 60 FPS adaptable a pantallas horizontales y verticales</li>
+              <li>Persistencia dual automática en SQLite local o PostgreSQL / Neon</li>
+            </ul>
+          </div>
+
+          <div class="arch-card arch-hard" data-reveal>
+            <span class="arch-pill accent-pill">LISTO PARA HARDWARE DIY</span>
+            <h3>ESP32-S3 · Raspberry Pi · API REST</h3>
+            <ul class="arch-list">
+              <li>Endpoint liviano <code>POST /api/chat</code> autenticado con cabecera <code>X-Device-Key</code></li>
+              <li>Devuelve texto corto, emoción del gesto y conteo de cuota en un solo JSON</li>
+              <li>Compatible con proyectos con pantalla IPS, micrófono I2S y altavoz compacto</li>
+              <li>Control remoto de memoria, voz y métricas por dispositivo aislado</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ (BANDA CREMA) -->
+    <section id="faq" class="faq-section cream-band">
+      <div class="container faq-container">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker">PREGUNTAS FRECUENTES</span>
+          <h2 class="section-title-dark">Todo lo que necesitas saber.</h2>
+        </div>
+
+        <div class="faq-list" data-reveal>
+          <details class="faq-item" open>
+            <summary>¿Necesito comprar piezas o un ESP32 para usar a Chuzy?</summary>
+            <p>
+              No. Puedes usar a Chuzy directamente en tu computadora Windows 11 o abrirlo desde el navegador de tu celular
+              en pantalla completa sobre una base de escritorio. Cuando quieras pasar a hardware físico, el mismo servidor ya está preparado.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>¿Cómo evita Chuzy gastar muchos tokens en la nube?</summary>
+            <p>
+              Antes de llamar a un modelo, su enrutador local responde sin costo la hora, fecha, saludos, tareas, hábitos y Pomodoro.
+              Cuando sí necesita IA, prioriza modelos veloces de bajo costo (como Groq), limita el contexto a los últimos 8 turnos,
+              sintetiza voz con Edge TTS gratuito y aplica una cuota diaria configurable por usuario.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>¿Cada persona que entra conserva su propio color, sombrero y conversaciones?</summary>
+            <p>
+              Sí. Cada usuario inicia sesión con su cuenta de Google o usuario local. Su nombre, notas personales, historial,
+              color favorito, sombrero y bigote se guardan por separado tanto en la base de datos como en tokens firmados.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>¿Este sitio web 3D afecta mi proyecto principal de Chuzy?</summary>
+            <p>
+              Para nada. Este sitio vive en su propia carpeta independiente (<code>chuzy-website</code>) con su propia copia
+              de Three.js y archivos estáticos sin tocar el código ni el repositorio de <code>looi-voice-assistant</code>.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer dark-band">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-visor" aria-hidden="true">
+          <span class="brand-eye"></span>
+          <span class="brand-eye"></span>
+        </span>
+        <div>
+          <strong>Chuzy 3D Showcase</strong>
+          <p>Compañero interactivo de voz, rostro OLED y productividad personal.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Volver arriba ↑</a>
+        <a href="#personaliza">Estudio 3D</a>
+        <a href="#gestos">19 Gestos</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js?v=7"></script>
+</body>
+</html>
