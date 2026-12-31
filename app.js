@@ -47,6 +47,9 @@ const heroStageWrap = document.getElementById("hero-stage-wrap");
 const stageCard = document.getElementById("stage-card") || (heroCanvas ? heroCanvas.parentElement : null);
 const stageBadgeText = document.getElementById("stage-badge-text");
 const scrollProgressBar = document.getElementById("scroll-progress");
+const mobileNavBtn = document.getElementById("mobile-nav-btn");
+const mobileNavDrawer = document.getElementById("mobile-nav-drawer");
+const mobileRandomBtn = document.getElementById("mobile-random-btn");
 const dockCloseBtn = document.getElementById("dock-close-btn");
 const dockReopenBtn = document.getElementById("dock-reopen-btn");
 const heroGlowEl = document.querySelector(".hero-glow");
@@ -334,10 +337,12 @@ function init3DScene() {
 
 function resize3D() {
   if (!renderer || !camera || !stageCard) return;
-  const w = Math.max(240, stageCard.clientWidth);
-  const h = Math.max(240, stageCard.clientHeight);
+  const w = Math.max(180, stageCard.clientWidth);
+  const h = Math.max(200, stageCard.clientHeight);
+  const aspect = w / h;
   renderer.setSize(w, h, false);
-  camera.aspect = w / h;
+  camera.aspect = aspect;
+  camera.position.z = aspect < 1.15 ? 6.2 + (1.15 - aspect) * 2.3 : 6.2;
   camera.updateProjectionMatrix();
 }
 
@@ -532,8 +537,44 @@ function wireControls() {
     triggerBounce(1000);
   };
 
+  const closeMobileNav = () => {
+    if (!mobileNavDrawer || !mobileNavBtn) return;
+    mobileNavDrawer.classList.add("hidden");
+    mobileNavBtn.setAttribute("aria-expanded", "false");
+    mobileNavBtn.textContent = "☰";
+  };
+
+  if (mobileNavBtn && mobileNavDrawer) {
+    mobileNavBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = mobileNavDrawer.classList.contains("hidden");
+      mobileNavDrawer.classList.toggle("hidden", !willOpen);
+      mobileNavBtn.setAttribute("aria-expanded", String(willOpen));
+      mobileNavBtn.textContent = willOpen ? "✕" : "☰";
+    });
+    mobileNavDrawer.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeMobileNav);
+    });
+    document.addEventListener("click", (e) => {
+      if (
+        !mobileNavDrawer.classList.contains("hidden") &&
+        !mobileNavDrawer.contains(e.target) &&
+        e.target !== mobileNavBtn
+      ) {
+        closeMobileNav();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 1023) closeMobileNav();
+    });
+  }
+
   document.getElementById("nav-random-btn")?.addEventListener("click", randomizeStyle);
   document.getElementById("studio-random-btn")?.addEventListener("click", randomizeStyle);
+  mobileRandomBtn?.addEventListener("click", () => {
+    randomizeStyle();
+    closeMobileNav();
+  });
 
   document.getElementById("reset-camera-btn")?.addEventListener("click", () => {
     targetRotY = -0.18;
@@ -599,11 +640,12 @@ function updateScrollChoreography() {
     link.classList.toggle("active", href === `#${activeScene.id}`);
   });
 
-  // Dock flotante del robot 3D al bajar en pantallas de escritorio (>= 1060px)
+  // Dock flotante del robot 3D al bajar en pantallas de escritorio/tablet horizontal (>= 1024px)
   let dockedNow = false;
   if (heroStageWrap && stageCard) {
     const heroRect = heroStageWrap.getBoundingClientRect();
-    const canDockDesktop = window.innerWidth >= 1060 && heroRect.bottom <= 115;
+    const canDockDesktop =
+      window.innerWidth >= 1024 && window.innerHeight >= 580 && heroRect.bottom <= 115;
     dockedNow = canDockDesktop && !dockDismissed;
 
     const wasDocked = stageCard.classList.contains("is-docked");
@@ -681,8 +723,8 @@ function resizeStudioCanvas() {
   const parent = studioCanvas.parentElement;
   if (!parent) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = Math.max(240, parent.clientWidth);
-  const h = Math.max(240, parent.clientHeight);
+  const w = Math.max(180, parent.clientWidth);
+  const h = Math.max(180, parent.clientHeight);
   const tw = Math.floor(w * dpr);
   const th = Math.floor(h * dpr);
   if (studioCanvas.width !== tw || studioCanvas.height !== th) {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Chuzy — Compañero de Escritorio 3D con Voz e IA</title>
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
@@ -28,7 +28,28 @@
 
       <div class="nav-actions">
         <button id="nav-random-btn" class="btn btn-ghost-dark" type="button">✨ Estilo al azar</button>
-        <a href="#personaliza" class="btn btn-accent">Explorar en 3D</a>
+        <a href="#personaliza" id="nav-explore-btn" class="btn btn-accent">Explorar en 3D</a>
+        <button
+          id="mobile-nav-btn"
+          class="mobile-nav-btn"
+          type="button"
+          aria-label="Abrir menú de navegación"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden" aria-label="Menú móvil">
+      <div class="container mobile-nav-inner">
+        <a href="#personaliza" class="mobile-nav-link">🎨 Personaliza en 3D</a>
+        <a href="#gestos" class="mobile-nav-link">👀 19 Gestos</a>
+        <a href="#funciones" class="mobile-nav-link">⚡ Funciones</a>
+        <a href="#arquitectura" class="mobile-nav-link">🤖 Hardware</a>
+        <a href="#faq" class="mobile-nav-link">❓ Preguntas frecuentes</a>
+        <button id="mobile-random-btn" class="btn btn-ghost-dark mobile-nav-action" type="button">✨ Probar estilo al azar</button>
       </div>
     </div>
   </header>
@@ -397,6 +418,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=7"></script>
+  <script type="module" src="./app.js?v=8"></script>
 </body>
 </html>
